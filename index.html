@@ -10,7 +10,7 @@
 <script>try{if(localStorage.getItem("tema")==="dark"){document.documentElement.setAttribute("data-tema","dark");}}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
 <title>Studio Ripasso</title>
 <style>
   :root {
@@ -32,7 +32,8 @@
   body { margin: 0; font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; color: var(--txt); background-color: var(--bg);
     background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 24px 24px; }
   h1, .lbl, .btn, .m, .badge, #bar .t, #bar .logo, .tri button, .tbtn { font-family: 'Space Grotesk', 'Inter', 'Segoe UI', system-ui, sans-serif; }
-  .app { max-width: 640px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
+  .app { max-width: 640px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+  @media (min-width: 700px) { .app { max-width: 760px; } }
   #bar { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: var(--bg); color: var(--txt); position: sticky; top: 0; z-index: 5; min-height: 64px; border-bottom: 1.5px solid var(--ink); }
   #bar .t { flex: 1; font-size: 15px; font-weight: 700; line-height: 1.2; display: flex; align-items: center; gap: 8px; min-width: 0; }
   #bar .logo { display: flex; align-items: center; gap: 10px; flex: 1; font-size: 20px; font-weight: 700; }
@@ -60,7 +61,7 @@
   .m.on { background: var(--sel); color: var(--selt); }
   .m.on .dot { box-shadow: 0 0 0 1.5px var(--selt); }
 
-  textarea { width: 100%; min-height: 112px; border: 1.5px solid var(--ink); border-radius: 12px; padding: 0 12px; font-family: inherit; font-size: 15px; line-height: 28px; color: var(--txt); resize: vertical; background-color: var(--surf);
+  textarea { width: 100%; min-height: 112px; border: 1.5px solid var(--ink); border-radius: 12px; padding: 0 12px; font-family: inherit; font-size: 16px; line-height: 28px; color: var(--txt); resize: vertical; background-color: var(--surf);
     background-image: repeating-linear-gradient(transparent 0, transparent 27px, var(--line) 27px, var(--line) 28px); background-attachment: local; }
   textarea:focus, input:focus { outline: 3px solid var(--hl); outline-offset: 1px; }
   input[type=password], input[type=number] { border: 1.5px solid var(--ink); border-radius: 10px; padding: 10px; font-family: inherit; font-size: 20px; width: 110px; text-align: center; min-height: 48px; background: var(--surf); color: var(--txt); }
@@ -310,7 +311,7 @@
 
   /* ---- Impostazioni (nessun segreto qui: la chiave dell'IA sta nel proxy) ---- */
   var CONFIG = {
-    PROXY_URL: 'https://script.google.com/macros/s/AKfycbwXBUACObmpf58ZpYZjg7IdPx1Uxj_DPHULh-6W95l8GQdCjCCpBZM2HIx-ug9NxFxL/exec', // l'indirizzo che ti dà Apps Script dopo "Distribuisci"
+    PROXY_URL: 'INCOLLA_QUI_L_INDIRIZZO_DEL_PROXY_DI_MARTINA', // l'indirizzo che ti dà Apps Script dopo "Distribuisci"
     CLIENT_ID: '391770471090-hbrpdpb88g4het6gtrraas6bvbejjd9l.apps.googleusercontent.com'
   };
   var COLORI = {
@@ -1038,12 +1039,12 @@
     });
   }
 
-  /* ---- dettatura (Chrome su Android e Windows) ---- */
+  /* ---- dettatura (Chrome su Windows e Android; su iPad si usa il microfono della tastiera) ---- */
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   var rec = null, inAscolto = false;
 
   function dettatura(btn, txt, micMsg) {
-    if (!SR) { micMsg.textContent = 'Dettatura non supportata da questo browser: usa Chrome.'; return; }
+    if (!SR) { micMsg.textContent = 'La dettatura qui non è disponibile: usa il microfono della tastiera (sull\'iPad è in basso a destra sulla tastiera).'; return; }
     if (inAscolto) { rec.stop(); return; }
     rec = new SR();
     rec.lang = 'it-IT'; rec.continuous = true; rec.interimResults = false;

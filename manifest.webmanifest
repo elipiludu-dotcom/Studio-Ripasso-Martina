@@ -5,7 +5,7 @@
   "lang": "it",
   "start_url": "./",
   "scope": "./",
-  "display": "standalone",
+  "display": "minimal-ui",
   "background_color": "#FFFFFF",
   "theme_color": "#B23A6B",
   "icons": [

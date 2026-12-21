@@ -304,26 +304,26 @@
 <div id="stampa"></div>
 
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="pptxgen.bundle.js"></script>
-<script src="slide.js"></script>
 <script>
 (function () {
   'use strict';
 
   /* ---- Impostazioni (nessun segreto qui: la chiave dell'IA sta nel proxy) ---- */
   var CONFIG = {
-    PROXY_URL: 'https://script.google.com/macros/s/AKfycbwXBUACObmpf58ZpYZjg7IdPx1Uxj_DPHULh-6W95l8GQdCjCCpBZM2HIx-ug9NxFxL/exec', // l'indirizzo che ti dà Apps Script dopo "Distribuisci"
+    PROXY_URL: 'INCOLLA_QUI_L_INDIRIZZO_DEL_PROXY_DI_MARTINA', // l'indirizzo che ti dà Apps Script dopo "Distribuisci"
     CLIENT_ID: '391770471090-hbrpdpb88g4het6gtrraas6bvbejjd9l.apps.googleusercontent.com'
   };
   var COLORI = {
-    'Italiano': '#7B4B94', 'Storia': '#1F6F6B', 'Geografia': '#2E8B57',
-    'Scienze': '#E8782A', 'Inglese': '#2F5BB8', 'Tecnologia': '#5B6B7A'
+    'Italiano': '#7B4B94', 'Storia': '#1F6F6B', 'Geografia': '#2E8B57', 'Matematica': '#4F5BD5',
+    'Scienze': '#E8782A', 'Inglese': '#2F5BB8', 'Francese': '#3CA0D8', 'Tecnologia': '#5B6B7A',
+    'Arte': '#A23E48', 'Musica': '#B7791F', 'Motoria': '#6D8F1F', 'Religione': '#7A6A58'
   };
   var COLORI_D = { // punti materia più chiari per la modalità scura
-    'Italiano': '#C79BE0', 'Storia': '#4DB3AD', 'Geografia': '#4FC08A',
-    'Scienze': '#F09A57', 'Inglese': '#6F94EA', 'Tecnologia': '#A5B3C2'
+    'Italiano': '#C79BE0', 'Storia': '#4DB3AD', 'Geografia': '#4FC08A', 'Matematica': '#8A94F0',
+    'Scienze': '#F09A57', 'Inglese': '#6F94EA', 'Francese': '#5CB8EA', 'Tecnologia': '#A5B3C2',
+    'Arte': '#E3808A', 'Musica': '#E0B060', 'Motoria': '#A6C95A', 'Religione': '#C2B4A3'
   };
-  var ESAME = "Percorso d'esame"; // nome speciale (non è una materia): colora mappa e slide dei percorsi
+  var ESAME = "Percorso d'esame"; // nome speciale (non è una materia): colora la mappa dei percorsi
   var NOME = 'Martina'; // il nome nel saluto della home
   var MAX_ALLEGATI = 10;
   var MAX_FILE_MB = 20;          // peso massimo di un file
@@ -607,7 +607,7 @@
   function bottoneChiudi() {
     var msg = h('p', { class: 'err hidden' });
     var b = h('button', { class: 'btn no', onclick: function () {
-      if (!window.confirm('Hai scaricato mappa e slide? Poi l\'argomento si chiude e passa nell\'Archivio.')) return;
+      if (!window.confirm('Hai scaricato la mappa? Poi l\'argomento si chiude e passa nell\'Archivio.')) return;
       b.disabled = true; mostraMsg(msg, '');
       chiama({ task: 'chiudi_argomento', id: stato.aperto.id }).then(function (j) {
         if (j.ok) {
@@ -631,7 +631,7 @@
       var resto = Math.ceil((s.pausaFine - (stato.adesso + (Date.now() - stato.t0))) / 60000);
       return 'pausa' + (resto > 0 ? ' · restano ' + resto + ' min' : ' · finita');
     }
-    return { riassunto: 'riassunto', card: 'card di ripasso', sbloccato: s.mappaPronta ? 'mappa e slide pronte' : 'mappa e slide' }[s.stato] || 'in corso';
+    return { riassunto: 'riassunto', card: 'card di ripasso', sbloccato: s.mappaPronta ? 'mappa pronta' : 'mappa' }[s.stato] || 'in corso';
   }
   function passiFatti(s) { return { riassunto: 1, pausa: 2, card: 3, sbloccato: s.mappaPronta ? 5 : 4 }[s.stato] || 1; }
 
@@ -785,7 +785,7 @@
   }
 
   var archivio = null;      // elenco di tutti gli argomenti (conclusi, da finire, interrotti)
-  var archApri = {};        // argomenti conclusi già caricati (riassunto, mappa, slide)
+  var archApri = {};        // argomenti conclusi già caricati (riassunto, mappa)
 
   function mostraArchivio() {
     var zona = h('p', { class: 'small' }, 'Carico i tuoi argomenti…');
@@ -817,7 +817,7 @@
   function disegnaArchivio(zona) {
     var box = h('div', {});
     if (!archivio.length) {
-      box.appendChild(h('div', { class: 'card center' }, h('p', {}, 'Qui compariranno i tuoi argomenti: riassunto, mappa e slide.')));
+      box.appendChild(h('div', { class: 'card center' }, h('p', {}, 'Qui compariranno i tuoi argomenti: riassunto e mappa.')));
     }
     perMateria(archivio).forEach(function (g) {
       box.appendChild(h('div', { class: 'gm' }, puntoMat(g.materia), g.materia));
@@ -838,10 +838,8 @@
       if (a.sblocco) {
         zona.appendChild(h('div', { class: 'card' }, h('b', {}, 'Mappa concettuale (A4)'), h('p', { class: 'small' }, 'Si può modificare e salvare in PDF.'),
           h('button', { class: 'btn', onclick: function () { mostraMappa(a); } }, 'Apri la mappa')));
-        zona.appendChild(h('div', { class: 'card' }, h('b', {}, 'Slide per l\'esposizione'), h('p', { class: 'small' }, 'File .pptx da aprire in Canva o PowerPoint.'),
-          h('button', { class: 'btn', onclick: function () { mostraSlide(a); } }, 'Apri le slide')));
       } else {
-        zona.appendChild(h('p', { class: 'small' }, 'Mappa e slide non sono state create per questo argomento.'));
+        zona.appendChild(h('p', { class: 'small' }, 'La mappa non è stata creata per questo argomento.'));
       }
       if (a.card && a.card.tot) {
         zona.appendChild(h('div', { class: 'card' }, h('b', {}, 'Card di ripasso (A4)'), h('p', { class: 'small' }, 'Domande e risposte da stampare per ripassare.'),
@@ -1630,114 +1628,36 @@
     adattaMappa(pagina); // serve la pagina già nel documento per misurarla
   }
 
-  /* ---- slide ---- */
-  function righeAnteprima(d) {
-    var r = [{ t: d.titolo, r: [d.sottotitolo] }, { t: 'Il quadro generale', r: [d.centro + ': ' + d.nodi.join(', ')] }];
-    d.colonne.forEach(function (c) { r.push({ t: c.titolo_slide, r: [c.a.titolo + ': ' + c.a.voci[0], c.b.titolo + ': ' + c.b.voci[0]] }); });
-    r.push({ t: d.numero.titolo, r: [d.numero.valore + ' ' + d.numero.etichetta, d.numero.testo] });
-    r.push({ t: 'Da ricordare', r: d.ricorda });
-    return r;
-  }
-
-  function stageSlide(d, a) {
-    var tot = 4 + d.colonne.length, k = 0;
-    var el = function (cl, t) { return h('div', { class: cl }, t); };
-    function base(titolo) { k++; return h('div', { class: 'sl' }, el('bar'), h('h2', { class: 'tit' }, titolo), el('foot', k + ' / ' + tot)); }
-    var out = [];
-    var s1 = h('div', { class: 'sl s1' }, el('big', d.titolo), el('sub', d.sottotitolo), el('pill', a.materia + ' · Esposizione di Nome Cognome')); k++;
-    out.push(s1);
-    var s2 = base('Il quadro generale');
-    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('viewBox', '0 0 100 50'); svg.setAttribute('preserveAspectRatio', 'none');
-    [[20, 10], [80, 10], [20, 40], [80, 40]].forEach(function (q) {
-      var l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-      l.setAttribute('x1', '50'); l.setAttribute('y1', '25'); l.setAttribute('x2', q[0]); l.setAttribute('y2', q[1]);
-      l.setAttribute('stroke', '#CD9A0D'); l.setAttribute('stroke-width', '.5'); svg.appendChild(l);
-    });
-    var mp = h('div', { class: 'map' }, svg, h('div', { class: 'nodo centro', style: 'left:50%;top:50%' }, d.centro));
-    [['n1', 20, 20], ['n2', 80, 20], ['n3', 20, 80], ['n4', 80, 80]].forEach(function (q, i) {
-      mp.appendChild(h('div', { class: 'nodo ' + q[0], style: 'left:' + q[1] + '%;top:' + q[2] + '%' }, d.nodi[i]));
-    });
-    s2.insertBefore(mp, s2.lastChild); out.push(s2);
-    d.colonne.forEach(function (c) {
-      var s3 = base(c.titolo_slide), cols = h('div', { class: 'cols' });
-      [c.a, c.b].forEach(function (col) {
-        var ul = h('ul', {}); col.voci.forEach(function (v) { ul.appendChild(h('li', {}, v)); });
-        cols.appendChild(h('div', { class: 'col' }, el('h', col.titolo), ul));
-      });
-      s3.insertBefore(cols, s3.lastChild); out.push(s3);
-    });
-    var s4 = base(d.numero.titolo), ch = h('div', { class: 'chips' });
-    (d.numero.chips || []).forEach(function (c) { ch.appendChild(el('chip', c)); });
-    s4.insertBefore(h('div', { class: 'row' },
-      h('div', { class: 'num' }, el('n', d.numero.valore), el('l', d.numero.etichetta)),
-      h('div', {}, h('p', { class: 'txt' }, d.numero.testo), ch)), s4.lastChild); out.push(s4);
-    var s5 = base('Da ricordare'), ri = h('div', { class: 'ricorda' });
-    d.ricorda.forEach(function (v, i) { ri.appendChild(h('div', { class: 'item' }, el('dot', String(i + 1)), h('span', {}, v))); });
-    s5.insertBefore(ri, s5.lastChild);
-    s5.insertBefore(h('div', { class: 'domanda' }, h('b', {}, 'Domanda alla classe: '), d.domanda_classe), s5.lastChild); out.push(s5);
-    return h('div', { class: 'sls', style: '--sc:color-mix(in srgb, ' + colore(a.materia) + ' 82%, #000)' },
-      out.map(function (sl) { return h('div', { class: 'stg' }, sl); }));
-  }
-
-  function mostraSlide(arg) {
-    var arch = !!(arg && arg.materia);
-    var a = arch ? arg : stato.aperto, d = a.sblocco.slide;
-    var th = stageSlide(d, a);
-    var msg = h('p', { class: 'err hidden' });
-    var dl = h('button', { class: 'btn', onclick: function () {
-      mostraMsg(msg, '');
-      if (!window.PptxGenJS || !window.ripassoSlide) { mostraMsg(msg, 'Non riesco a creare il file. Ricarica la pagina.'); return; }
-      dl.disabled = true;
-      var P = window.ripassoSlide.costruisci(window.PptxGenJS, d, a.materia, a.numero, colore(a.materia));
-      P.write({ outputType: 'blob' }).then(function (blob) {
-        var url = URL.createObjectURL(blob);
-        var l = h('a', { href: url, download: sigla(a) + ' - slide.pptx' });
-        document.body.appendChild(l); l.click(); document.body.removeChild(l);
-        setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
-        dl.disabled = false;
-      }).catch(function () { dl.disabled = false; mostraMsg(msg, 'Non sono riuscito a creare il file. Riprova.'); });
-    } }, 'Scarica le slide (.pptx)');
-    mostra(h('div', {},
-      h('h1', {}, 'Le tue ', hl('slide')), th,
-      h('p', { class: 'small' }, a.materia === ESAME ? 'Nel file puoi modificare ogni testo.' : 'Nel file puoi modificare ogni testo. I colori sono quelli di ' + a.materia + '.'),
-      dl, msg,
-      h('div', { class: 'card' }, h('b', {}, 'Come aprirle in Canva'),
-        h('p', {}, '1. Scarica il file .pptx. 2. Apri Canva e premi Crea un design, poi Importa file. 3. Scegli il file: ogni slide è modificabile.'))),
-      { titolo: titoloArg(a), mat: a.materia, indietro: a.indietroFn || (arch ? function () { mostraArchivioVoce(a); } : mostraSbloccato), home: mostraHome });
-  }
-
-  /* ---- sblocco: mappa e slide ---- */
+  /* ---- sblocco: la mappa ---- */
   function mostraSbloccato() {
     var a = stato.aperto;
     var opz = { titolo: a.materia + ' · Mappa ' + pad(a.numero), mat: a.materia, home: mostraHome };
     if (!a.sblocco) {
       var msg = h('p', { class: 'err hidden' });
       var crea = h('button', { class: 'btn', onclick: function () {
-        crea.disabled = true; crea.textContent = 'Preparo mappa e slide…'; mostraMsg(msg, '');
+        crea.disabled = true; crea.textContent = 'Preparo la mappa…'; mostraMsg(msg, '');
         chiama({ task: 'sblocco_genera', id: a.id }).then(function (j) {
           if (j.ok) { stato.aperto = j.argomento; mostraSbloccato(); return; }
-          crea.disabled = false; crea.textContent = 'Crea mappa e slide';
+          crea.disabled = false; crea.textContent = 'Crea la mappa';
           mostraMsg(msg, j.messaggio || 'Non sono riuscito a prepararle. Riprova.');
         }).catch(function (e) {
           if (e && e.codice === 'auth') { gestisciErrore(e, false); return; }
-          crea.disabled = false; crea.textContent = 'Crea mappa e slide';
+          crea.disabled = false; crea.textContent = 'Crea la mappa';
           mostraMsg(msg, 'Non riesco a collegarmi. Riprova.');
         });
-      } }, 'Crea mappa e slide');
+      } }, 'Crea la mappa');
       mostra(h('div', { class: 'center' }, h('h1', {}, hl('Bravo!')),
-        h('div', { class: 'dst' }, 'Hai risposto bene a tutte le card: si sbloccano la mappa concettuale e le slide.'),
+        h('div', { class: 'dst' }, 'Hai risposto bene a tutte le card: si sblocca la mappa concettuale.'),
         crea, msg, bottoneCardPdf(a)), opz);
       return;
     }
     var fine = bottoneChiudi();
-    mostra(h('div', {}, h('h1', {}, 'Mappa e slide ', hl('pronte')),
+    mostra(h('div', {}, h('h1', {}, 'Mappa ', hl('pronta')),
       h('div', { class: 'card' }, h('b', {}, 'Mappa concettuale (A4)'), h('p', { class: 'small' }, 'Si può modificare e salvare in PDF.'),
         h('button', { class: 'btn', onclick: mostraMappa }, 'Apri la mappa')),
-      h('div', { class: 'card' }, h('b', {}, 'Slide per l\'esposizione'), h('p', { class: 'small' }, 'File .pptx da aprire in Canva o PowerPoint.'),
-        h('button', { class: 'btn', onclick: mostraSlide }, 'Apri le slide')),
       h('div', { class: 'card' }, h('b', {}, 'Card di ripasso (A4)'), h('p', { class: 'small' }, 'Domande e risposte da stampare per ripassare.'),
         bottoneCardPdf(a)),
+      h('div', { class: 'card' }, h('b', {}, 'Verso l\'esame'), h('p', { class: 'small' }, 'Dopo aver concluso l\'argomento puoi collegarlo ad altri in un percorso per l\'orale: lo trovi nella Home, con il pulsante «Verso l\'esame».')),
       fine), opz);
   }
 
@@ -1837,7 +1757,7 @@
     var t0 = Date.now();
     mostra(h('div', { class: 'card center' },
       h('h1', {}, 'Preparo il tuo ', hl('percorso')),
-      h('p', {}, 'Cerco i collegamenti tra le materie, preparo le domande, la mappa e le slide.'),
+      h('p', {}, 'Cerco i collegamenti tra le materie, preparo le domande e la mappa.'),
       h('div', { class: 'prow' }, h('span', { class: 'live' }, h('i'), tempo)),
       h('p', { class: 'small' }, 'Ci vogliono un paio di minuti: resta qui finché non ho finito.'),
       errBox), { titolo: 'Verso l\'esame' });
@@ -1867,7 +1787,7 @@
 
   function mostraPercorso(p) {
     var d = p.dati;
-    var arg = { materia: ESAME, numero: '', titolo: p.tema, sblocco: { mappa: d.mappa, slide: d.slide },
+    var arg = { materia: ESAME, numero: '', titolo: p.tema, sblocco: { mappa: d.mappa },
       indietroFn: function () { mostraPercorso(p); } };
     var coll = h('div', {});
     d.collegamenti.forEach(function (c) {
@@ -1896,8 +1816,6 @@
       h('p', { class: 'small' }, 'Rispondi a voce come in una vera interrogazione, poi controlla la traccia.'), ora,
       h('div', { class: 'card' }, h('b', {}, 'Mappa del percorso (A4)'), h('p', { class: 'small' }, 'Si può modificare e salvare in PDF.'),
         h('button', { class: 'btn', onclick: function () { mostraMappa(arg); } }, 'Apri la mappa')),
-      h('div', { class: 'card' }, h('b', {}, 'Slide per l\'esposizione'), h('p', { class: 'small' }, 'File .pptx da aprire in Canva o PowerPoint.'),
-        h('button', { class: 'btn', onclick: function () { mostraSlide(arg); } }, 'Apri le slide')),
       h('div', { class: 'card' }, h('b', {}, 'Domande da stampare (A4)'), h('p', { class: 'small' }, 'Ripasso e domande dell\'orale, con risposte e tracce.'),
         h('button', { class: 'btn', onclick: function () { scaricaEsamePdf(p); } }, 'Scarica le domande in PDF (A4)'))),
       { titolo: ESAME, mat: ESAME, indietro: mostraEsame, home: mostraHome });
